@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.management.mapper.ScoreMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="ScoreMap" type="com.student.management.model.Score">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="score" column="score"/>
+        <result property="examDate" column="exam_date"/>
+    </resultMap>
+    
+    <!-- 带学生和课程信息的结果映射 -->
+    <resultMap id="ScoreDetailMap" type="com.student.management.model.Score">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="score" column="score"/>
+        <result property="examDate" column="exam_date"/>
+        <result property="studentName" column="student_name"/>
+        <result property="courseName" column="course_name"/>
+    </resultMap>
+    
+    <!-- 插入成绩 -->
+    <insert id="insertScore" parameterType="com.student.management.model.Score">
+        INSERT INTO scores(student_id, course_id, score, exam_date)
+        VALUES(#{studentId}, #{courseId}, #{score}, #{examDate})
+    </insert>
+    
+    <!-- 根据ID删除成绩 -->
+    <delete id="deleteScoreById" parameterType="int">
+        DELETE FROM scores WHERE id = #{id}
+    </delete>
+    
+    <!-- 根据学生ID和课程ID删除成绩 -->
+    <delete id="deleteScoreByStudentAndCourse">
+        DELETE FROM scores WHERE student_id = #{param1} AND course_id = #{param2}
+    </delete>
+    
+    <!-- 更新成绩 -->
+    <update id="updateScore" parameterType="com.student.management.model.Score">
+        UPDATE scores
+        <set>
+            <if test="score != null">score = #{score},</if>
+            <if test="examDate != null">exam_date = #{examDate}</if>
+        </set>
+        WHERE student_id = #{studentId} AND course_id = #{courseId}
+    </update>
+    
+    <!-- 根据ID查询成绩 -->
+    <select id="getScoreById" parameterType="int" resultMap="ScoreMap">
+        SELECT * FROM scores WHERE id = #{id}
+    </select>
+    
+    <!-- 查询所有成绩 -->
+    <select id="getAllScores" resultMap="ScoreMap">
+        SELECT * FROM scores ORDER BY student_id, course_id
+    </select>
+    
+    <!-- 根据学生ID查询成绩 -->
+    <select id="getScoresByStudentId" parameterType="string" resultMap="ScoreMap">
+        SELECT * FROM scores WHERE student_id = #{studentId} ORDER BY course_id
+    </select>
+    
+    <!-- 根据课程ID查询成绩 -->
+    <select id="getScoresByCourseId" parameterType="string" resultMap="ScoreMap">
+        SELECT * FROM scores WHERE course_id = #{courseId} ORDER BY student_id
+    </select>
+    
+    <!-- 根据学生ID和课程ID查询成绩 -->
+    <select id="getScoreByStudentAndCourse" resultMap="ScoreMap">
+        SELECT * FROM scores WHERE student_id = #{param1} AND course_id = #{param2}
+    </select>
+    
+    <!-- 获取学生的平均成绩 -->
+    <select id="getAverageScoreByStudentId" parameterType="string" resultType="float">
+        SELECT AVG(score) FROM scores WHERE student_id = #{studentId}
+    </select>
+    
+    <!-- 获取课程的平均成绩 -->
+    <select id="getAverageScoreByCourseId" parameterType="string" resultType="float">
+        SELECT AVG(score) FROM scores WHERE course_id = #{courseId}
+    </select>
+    
+    <!-- 获取所有成绩（连表查询，包含学生名称和课程名称） -->
+    <select id="getAllScoresWithDetails" resultMap="ScoreDetailMap">
+        SELECT 
+            s.id, 
+            s.student_id, 
+            s.course_id, 
+            s.score, 
+            s.exam_date, 
+            st.name AS student_name, 
+            c.name AS course_name
+        FROM 
+            scores s
+        JOIN 
+            students st ON s.student_id = st.student_id
+        JOIN 
+            courses c ON s.course_id = c.course_id
+        ORDER BY 
+            s.student_id, s.course_id
+    </select>
+    
+    <!-- 获取成绩总数 -->
+    <select id="getScoreCount" resultType="int">
+        SELECT COUNT(*) FROM scores
+    </select>
+    
+</mapper> 

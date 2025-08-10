@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.management.mapper.UserMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="UserMap" type="com.student.management.model.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="role" column="role"/>
+        <result property="realName" column="real_name"/>
+        <result property="lastLogin" column="last_login"/>
+    </resultMap>
+    
+    <!-- 用户登录 -->
+    <select id="login" parameterType="com.student.management.model.User" resultMap="UserMap">
+        SELECT * FROM users WHERE username = #{username} AND password = #{password}
+    </select>
+    
+    <!-- 添加用户 -->
+    <insert id="insertUser" parameterType="com.student.management.model.User">
+        INSERT INTO users(username, password, role, real_name)
+        VALUES(#{username}, #{password}, #{role}, #{realName})
+    </insert>
+    
+    <!-- 更新用户 -->
+    <update id="updateUser" parameterType="com.student.management.model.User">
+        UPDATE users
+        <set>
+            <if test="password != null">password = #{password},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="realName != null">real_name = #{realName}</if>
+        </set>
+        WHERE username = #{username}
+    </update>
+    
+    <!-- 删除用户 -->
+    <delete id="deleteUser" parameterType="string">
+        DELETE FROM users WHERE username = #{username}
+    </delete>
+    
+    <!-- 根据用户名查询用户 -->
+    <select id="getUserByUsername" parameterType="string" resultMap="UserMap">
+        SELECT * FROM users WHERE username = #{username}
+    </select>
+    
+    <!-- 查询所有用户 -->
+    <select id="getAllUsers" resultMap="UserMap">
+        SELECT * FROM users ORDER BY id
+    </select>
+    
+    <!-- 更新最后登录时间 -->
+    <update id="updateLastLogin" parameterType="string">
+        UPDATE users SET last_login = NOW() WHERE username = #{username}
+    </update>
+    
+    <!-- 修改密码 -->
+    <update id="changePassword">
+        UPDATE users SET password = #{param2} WHERE username = #{param1}
+    </update>
+    
+</mapper> 

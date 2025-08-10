@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.management.mapper.StudentMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="StudentMap" type="com.student.management.model.Student">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="name" column="name"/>
+        <result property="gender" column="gender"/>
+        <result property="age" column="age"/>
+        <result property="className" column="class_name"/>
+        <result property="department" column="department"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="address" column="address"/>
+        <result property="entryDate" column="entry_date"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+    
+    <!-- 插入学生 -->
+    <insert id="insertStudent" parameterType="com.student.management.model.Student">
+        INSERT INTO students(student_id, name, gender, age, class_name, department, phone, email, address, entry_date)
+        VALUES(#{studentId}, #{name}, #{gender}, #{age}, #{className}, #{department}, #{phone}, #{email}, #{address}, #{entryDate})
+    </insert>
+    
+    <!-- 删除学生 -->
+    <delete id="deleteStudentById" parameterType="string">
+        DELETE FROM students WHERE student_id = #{studentId}
+    </delete>
+    
+    <!-- 更新学生 -->
+    <update id="updateStudent" parameterType="com.student.management.model.Student">
+        UPDATE students
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="className != null">class_name = #{className},</if>
+            <if test="department != null">department = #{department},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="entryDate != null">entry_date = #{entryDate}</if>
+        </set>
+        WHERE student_id = #{studentId}
+    </update>
+    
+    <!-- 根据学号查询 -->
+    <select id="getStudentById" parameterType="string" resultMap="StudentMap">
+        SELECT * FROM students WHERE student_id = #{studentId}
+    </select>
+    
+    <!-- 查询所有学生 -->
+    <select id="getAllStudents" resultMap="StudentMap">
+        SELECT * FROM students ORDER BY student_id
+    </select>
+    
+    <!-- 条件查询学生 -->
+    <select id="searchStudents" parameterType="com.student.management.model.Student" resultMap="StudentMap">
+        SELECT * FROM students
+        <where>
+            <if test="studentId != null and studentId != ''">
+                AND student_id LIKE CONCAT('%', #{studentId}, '%')
+            </if>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                AND gender = #{gender}
+            </if>
+            <if test="className != null and className != ''">
+                AND class_name = #{className}
+            </if>
+            <if test="department != null and department != ''">
+                AND department = #{department}
+            </if>
+        </where>
+        ORDER BY student_id
+    </select>
+    
+    <!-- 根据班级查询学生 -->
+    <select id="getStudentsByClassName" parameterType="string" resultMap="StudentMap">
+        SELECT * FROM students WHERE class_name = #{className} ORDER BY student_id
+    </select>
+    
+    <!-- 根据院系查询学生 -->
+    <select id="getStudentsByDepartment" parameterType="string" resultMap="StudentMap">
+        SELECT * FROM students WHERE department = #{department} ORDER BY student_id
+    </select>
+    
+</mapper> 

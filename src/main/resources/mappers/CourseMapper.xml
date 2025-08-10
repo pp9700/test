@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.management.mapper.CourseMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="CourseMap" type="com.student.management.model.Course">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="name" column="name"/>
+        <result property="credit" column="credit"/>
+        <result property="teacher" column="teacher"/>
+        <result property="description" column="description"/>
+    </resultMap>
+    
+    <!-- 插入课程 -->
+    <insert id="insertCourse" parameterType="com.student.management.model.Course">
+        INSERT INTO courses(course_id, name, credit, teacher, description)
+        VALUES(#{courseId}, #{name}, #{credit}, #{teacher}, #{description})
+    </insert>
+    
+    <!-- 删除课程 -->
+    <delete id="deleteCourseById" parameterType="string">
+        DELETE FROM courses WHERE course_id = #{courseId}
+    </delete>
+    
+    <!-- 更新课程 -->
+    <update id="updateCourse" parameterType="com.student.management.model.Course">
+        UPDATE courses
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="credit != null">credit = #{credit},</if>
+            <if test="teacher != null">teacher = #{teacher},</if>
+            <if test="description != null">description = #{description}</if>
+        </set>
+        WHERE course_id = #{courseId}
+    </update>
+    
+    <!-- 根据课程编号查询 -->
+    <select id="getCourseById" parameterType="string" resultMap="CourseMap">
+        SELECT * FROM courses WHERE course_id = #{courseId}
+    </select>
+    
+    <!-- 查询所有课程 -->
+    <select id="getAllCourses" resultMap="CourseMap">
+        SELECT * FROM courses ORDER BY course_id
+    </select>
+    
+    <!-- 条件查询课程 -->
+    <select id="searchCourses" parameterType="com.student.management.model.Course" resultMap="CourseMap">
+        SELECT * FROM courses
+        <where>
+            <if test="courseId != null and courseId != ''">
+                AND course_id LIKE CONCAT('%', #{courseId}, '%')
+            </if>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="teacher != null and teacher != ''">
+                AND teacher LIKE CONCAT('%', #{teacher}, '%')
+            </if>
+        </where>
+        ORDER BY course_id
+    </select>
+    
+    <!-- 根据教师查询课程 -->
+    <select id="getCoursesByTeacher" parameterType="string" resultMap="CourseMap">
+        SELECT * FROM courses WHERE teacher = #{teacher} ORDER BY course_id
+    </select>
+    
+    <!-- 获取课程总数 -->
+    <select id="getCourseCount" resultType="int">
+        SELECT COUNT(*) FROM courses
+    </select>
+</mapper> 
